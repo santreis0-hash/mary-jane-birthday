@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Mary Jane — 16</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --ink: #0A0608;
+  --wine: #5C0A23;
+  --wine-mid: #8B1535;
+  --rose: #C4224A;
+  --rose-bright: #E8355A;
+  --ember: #FF4D6D;
+  --cream: #F2E8E4;
+  --pale: rgba(242,232,228,0.78);
+  --faint: rgba(242,232,228,0.32);
+}
+
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'EB Garamond', serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+#cur { position:fixed; width:8px; height:8px; background:var(--ember); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); mix-blend-mode:difference; }
+#cur-ring { position:fixed; width:32px; height:32px; border:1px solid rgba(232,53,90,0.4); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:left .12s ease-out, top .12s ease-out; }
+
+/* ── CANVAS ── */
+#cvs { position:fixed; inset:0; pointer-events:none; z-index:1; }
+
+/* ── LOCK ── */
+#lock {
+  position:fixed; inset:0; z-index:1000;
+  background: var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition: opacity .9s ease, transform .9s ease;
+}
+#lock.out { opacity:0; transform:scale(1.04); pointer-events:none; }
+
+.lock-pre { font-size:.62rem; letter-spacing:.7em; text-transform:uppercase; color:rgba(232,53,90,.3); margin-bottom:3rem; }
+.lock-name { font-family:'Pinyon Script',cursive; font-size:clamp(4rem,13vw,8rem); color:var(--cream); line-height:1; text-shadow:0 0 60px rgba(196,34,74,.22); margin-bottom:.6rem; }
+.lock-sub { font-style:italic; font-size:clamp(.85rem,2vw,1.05rem); color:rgba(232,53,90,.45); letter-spacing:.35em; margin-bottom:3.5rem; }
+
+.lock-field { display:flex; flex-direction:column; align-items:center; gap:1rem; }
+
+.lock-input { background:transparent; border:none; border-bottom:1px solid rgba(196,34,74,.28); color:var(--cream); font-family:'EB Garamond',serif; font-size:1.15rem; letter-spacing:.5em; text-align:center; padding:.5rem 1rem; width:220px; outline:none; transition:border-color .3s; }
+.lock-input::placeholder { color:rgba(242,232,228,.16); letter-spacing:.3em; }
+.lock-input:focus { border-color:var(--rose); }
+
+.lock-err { font-size:.72rem; letter-spacing:.1em; color:var(--rose-bright); min-height:1.2em; opacity:0; transition:opacity .3s; font-style:italic; }
+.lock-err.on { opacity:1; }
+
+.lock-btn { background:transparent; border:1px solid rgba(196,34,74,.3); color:rgba(232,53,90,.75); font-family:'Cinzel Decorative',serif; font-size:.7rem; letter-spacing:.28em; text-transform:uppercase; padding:.75rem 2.5rem; cursor:pointer; transition:all .4s; border-radius:2px; margin-top:.4rem; }
+.lock-btn:hover { border-color:var(--ember); color:var(--cream); box-shadow:0 0 30px rgba(232,53,90,.18); }
+
+.c { position:absolute; width:40px; height:40px; border-color:rgba(196,34,74,.12); border-style:solid; }
+.c-tl { top:1.5rem; left:1.5rem; border-width:1px 0 0 1px; }
+.c-tr { top:1.5rem; right:1.5rem; border-width:1px 1px 0 0; }
+.c-bl { bottom:1.5rem; left:1.5rem; border-width:0 0 1px 1px; }
+.c-br { bottom:1.5rem; right:1.5rem; border-width:0 1px 1px 0; }
+
+/* ── SITE ── */
+#site { display:none; position:relative; z-index:2; }
+
+.bg-l {
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% 0%, rgba(92,10,35,.65) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 35% at 0% 100%, rgba(92,10,35,.28) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 100% 50%, rgba(139,21,53,.12) 0%, transparent 50%),
+    var(--ink);
+}
+
+.grain { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.032; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size:200px; }
+
+.vl { position:fixed; top:0; bottom:0; width:1px; z-index:5; pointer-events:none; }
+.vl-l { left:3rem; background:linear-gradient(to bottom,transparent 8%,rgba(196,34,74,.13) 40%,rgba(196,34,74,.13) 60%,transparent 92%); }
+.vl-r { right:3rem; background:linear-gradient(to bottom,transparent 8%,rgba(196,34,74,.13) 40%,rgba(196,34,74,.13) 60%,transparent 92%); }
+
+/* ── HERO ── */
+#hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4rem 2rem; position:relative; z-index:2; }
+
+.hero-bg-num {
+  position:absolute; font-family:'Cinzel Decorative',serif;
+  font-size:clamp(8rem,28vw,18rem); font-weight:700;
+  color:transparent; -webkit-text-stroke:1px rgba(196,34,74,.07);
+  line-height:1; top:50%; left:50%; transform:translate(-50%,-50%);
+  pointer-events:none; user-select:none; letter-spacing:-.02em;
+}
+
+.hero-tag { font-size:.6rem; letter-spacing:.7em; text-transform:uppercase; color:rgba(232,53,90,.38); margin-bottom:2.5rem; opacity:0; animation:fadeUp .8s ease .3s forwards; }
+
+.hero-title { font-family:'Pinyon Script',cursive; font-size:clamp(3.5rem,12vw,7.5rem); color:var(--cream); line-height:1.05; text-shadow:0 2px 45px rgba(196,34,74,.28); opacity:0; animation:fadeUp 1s ease .6s forwards; position:relative; z-index:1; }
+.hero-acc { color:var(--ember); display:block; }
+
+.hero-date { font-style:italic; font-size:clamp(.85rem,2.5vw,1.1rem); color:rgba(232,53,90,.45); letter-spacing:.5em; margin-top:1.5rem; opacity:0; animation:fadeUp .8s ease 1s forwards; position:relative; z-index:1; }
+
+.hero-rule { width:1px; height:55px; background:linear-gradient(to bottom,rgba(196,34,74,.5),transparent); margin:2.5rem auto 0; opacity:0; animation:fadeIn .8s ease 1.4s forwards; }
+
+.enter-btn { margin-top:2.5rem; background:transparent; border:none; border-bottom:1px solid rgba(232,53,90,.28); color:rgba(232,53,90,.65); font-family:'Cinzel Decorative',serif; font-size:.68rem; letter-spacing:.4em; text-transform:uppercase; padding:.4rem 0; cursor:pointer; transition:all .4s; opacity:0; animation:fadeUp .8s ease 1.7s forwards; position:relative; z-index:1; }
+.enter-btn:hover { color:var(--cream); border-color:var(--ember); letter-spacing:.5em; }
+
+/* ── SEPARATOR ── */
+.sep { display:flex; align-items:center; gap:1.5rem; padding:0 clamp(2rem,8vw,8rem); margin:1rem 0; position:relative; z-index:2; }
+.sep-line { flex:1; height:1px; background:rgba(196,34,74,.1); }
+.sep-g { color:rgba(196,34,74,.28); font-size:.58rem; letter-spacing:.35em; white-space:nowrap; font-family:'Cinzel Decorative',serif; }
+
+/* ── LETTER ── */
+#letter { padding:clamp(4rem,10vw,8rem) clamp(1.5rem,8vw,8rem); display:flex; justify-content:center; }
+.letter-wrap { max-width:660px; width:100%; position:relative; }
+
+.letter-tag { font-family:'Cinzel Decorative',serif; font-size:.53rem; letter-spacing:.6em; text-transform:uppercase; color:rgba(196,34,74,.32); margin-bottom:3rem; display:block; }
+
+.letter-body { font-family:'Pinyon Script',cursive; font-size:clamp(1.45rem,4vw,2rem); line-height:2; color:var(--pale); }
+.letter-body em { color:var(--ember); font-style:italic; }
+.br { display:block; height:1.1rem; }
+
+.letter-sig { margin-top:3rem; text-align:right; font-family:'Pinyon Script',cursive; font-size:clamp(2rem,5vw,2.8rem); color:var(--rose-bright); text-shadow:0 0 25px rgba(232,53,90,.22); }
+
+/* ── GREEK ── */
+#greek { min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:5rem 2rem; position:relative; }
+
+.greek-bg { position:absolute; font-family:'Cinzel Decorative',serif; font-size:clamp(8rem,30vw,20rem); color:transparent; -webkit-text-stroke:1px rgba(196,34,74,.055); pointer-events:none; user-select:none; line-height:1; }
+
+.greek-eye { font-size:.58rem; letter-spacing:.7em; text-transform:uppercase; color:rgba(196,34,74,.32); margin-bottom:2.5rem; position:relative; z-index:1; }
+
+.greek-word { font-family:'EB Garamond',serif; font-size:clamp(5rem,18vw,11rem); font-weight:400; font-style:italic; color:transparent; background:linear-gradient(135deg,#C49A3C 0%,#E8C56A 35%,#F0D98A 50%,#C49A3C 70%,#9A7228 100%); -webkit-background-clip:text; background-clip:text; line-height:1; filter:drop-shadow(0 0 22px rgba(196,154,60,.5)) drop-shadow(0 0 65px rgba(196,154,60,.18)); animation:gPulse 3s ease-in-out infinite; position:relative; z-index:1; }
+
+.greek-rom { font-style:italic; font-size:clamp(.82rem,2vw,1.05rem); color:rgba(196,154,60,.42); letter-spacing:.5em; margin-top:.5rem; position:relative; z-index:1; }
+
+.greek-mean { margin-top:2.5rem; font-size:clamp(1.05rem,2.5vw,1.4rem); font-style:italic; color:var(--faint); max-width:380px; line-height:1.75; position:relative; z-index:1; }
+.greek-mean strong { color:rgba(196,154,60,.78); font-style:normal; font-weight:500; }
+
+/* ── CLOSING ── */
+#closing { padding:clamp(4rem,8vw,7rem) clamp(1.5rem,8vw,8rem); display:flex; justify-content:center; }
+.closing-wrap { max-width:520px; width:100%; text-align:center; }
+.closing-line { font-size:clamp(1.1rem,3vw,1.5rem); font-style:italic; color:var(--faint); line-height:1.95; margin-bottom:3rem; }
+.closing-line strong { color:var(--ember); font-style:normal; }
+.closing-sig { font-family:'Pinyon Script',cursive; font-size:clamp(2.5rem,7vw,4rem); color:var(--cream); text-shadow:0 0 30px rgba(196,34,74,.18); }
+
+/* ── FOOTER ── */
+footer { padding:3rem 2rem; text-align:center; position:relative; z-index:2; border-top:1px solid rgba(196,34,74,.07); }
+footer p { font-size:.58rem; letter-spacing:.45em; text-transform:uppercase; color:rgba(242,232,228,.1); }
+
+/* ── MUSIC ── */
+.mbtn { position:fixed; bottom:2rem; right:2rem; z-index:100; background:rgba(10,6,8,.88); border:1px solid rgba(196,34,74,.18); color:rgba(232,53,90,.45); width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1rem; transition:all .3s; backdrop-filter:blur(8px); }
+.mbtn:hover,.mbtn.on { border-color:rgba(232,53,90,.4); color:var(--ember); box-shadow:0 0 20px rgba(196,34,74,.18); }
+
+/* ── REVEAL ── */
+.rv { opacity:0; transform:translateY(26px); transition:opacity .9s ease,transform .9s ease; }
+.rv.on { opacity:1; transform:translateY(0); }
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes gPulse {
+  0%,100%{filter:drop-shadow(0 0 18px rgba(196,154,60,.45)) drop-shadow(0 0 55px rgba(196,154,60,.15))}
+  50%{filter:drop-shadow(0 0 32px rgba(240,217,138,.75)) drop-shadow(0 0 85px rgba(196,154,60,.28))}
+}
+@keyframes floatUp {
+  0%{transform:translateY(100vh) rotate(var(--rot));opacity:0}
+  8%{opacity:.75}
+  92%{opacity:.25}
+  100%{transform:translateY(-5vh) rotate(calc(var(--tot)));opacity:0}
+}
+
+@media(max-width:600px){
+  .vl-l,.vl-r{display:none}
+  .letter-body{font-size:1.35rem}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="cvs"></canvas>
+
+<!-- LOCK -->
+<div id="lock">
+  <div class="c c-tl"></div><div class="c c-tr"></div>
+  <div class="c c-bl"></div><div class="c c-br"></div>
+  <p class="lock-pre">acesso privado</p>
+  <h1 class="lock-name">Mary Jane</h1>
+  <p class="lock-sub">16 anos · 08 de março</p>
+  <div class="lock-field">
+    <input class="lock-input" id="pw" type="password" placeholder="senha" autocomplete="off" maxlength="30">
+    <div class="lock-err" id="err">senha incorreta — tente novamente</div>
+    <button class="lock-btn" onclick="tryPass()">Entrar</button>
+  </div>
+</div>
+
+<!-- SITE -->
+<div id="site">
+  <div class="bg-l"></div>
+  <div class="grain"></div>
+  <div class="vl vl-l"></div>
+  <div class="vl vl-r"></div>
+
+  <button class="mbtn" id="mbtn" onclick="toggleMusic()">♪</button>
+  <audio id="aud" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-num">16</div>
+    <p class="hero-tag">✦ &nbsp; para ela &nbsp; ✦</p>
+    <h1 class="hero-title">
+      Aniversário da
+      <span class="hero-acc">Mary Jane</span>
+    </h1>
+    <p class="hero-date">08 de março</p>
+    <div class="hero-rule"></div>
+    <button class="enter-btn" onclick="document.getElementById('letter').scrollIntoView({behavior:'smooth'})">ler a carta</button>
+  </section>
+
+  <div class="sep rv"><div class="sep-line"></div><span class="sep-g">✦ carta ✦</span><div class="sep-line"></div></div>
+
+  <!-- LETTER -->
+  <section id="letter">
+    <div class="letter-wrap rv">
+      <span class="letter-tag">✦ &nbsp; para · Maria Eduarda &nbsp; ✦</span>
+      <div class="letter-body">
+        Maria Eduarda,<span class="br"></span>
+
+        Eu poderia falar que você é perfeita,<br>
+        mas isso seria <em>raso demais</em>.<span class="br"></span>
+
+        Você é <em>intensa</em>.<br>
+        É caos e paz ao mesmo tempo…<span class="br"></span>
+
+        Você é o tipo de pessoa<br>
+        que não passa despercebida —<br>
+        porque <em>sentir você é inevitável</em>.<span class="br"></span>
+
+        Seus 16 anos não são só mais um número.<br>
+        São 16 anos de uma alma<br>
+        que já carrega uma profundidade<br>
+        que muita gente leva décadas pra entender.<span class="br"></span>
+
+        Você é caos… mas um <em>caos bonito</em>.<br>
+        Daqueles que tiram tudo do lugar,<br>
+        mas deixam o coração <em>mais vivo</em>.<span class="br"></span>
+
+        E talvez seja isso que mais me encanta:<br>
+        <em>você não é calma — você é real</em>.<span class="br"></span>
+
+        Que essa nova fase não te suavize.<br>
+        Que ela só te faça <em>ainda mais você</em>.<span class="br"></span>
+
+        Feliz 16 anos, <em>Meu Amor</em>. 🤍
+      </div>
+      <div class="letter-sig">com amor — sempre ❤️</div>
+    </div>
+  </section>
+
+  <div class="sep rv"><div class="sep-line"></div><span class="sep-g">✦</span><div class="sep-line"></div></div>
+
+  <!-- GREEK -->
+  <section id="greek">
+    <div class="greek-bg">ΦΩΣ</div>
+    <p class="greek-eye rv">✦ &nbsp; a palavra que te define &nbsp; ✦</p>
+    <div class="greek-word rv">Φῶς</div>
+    <p class="greek-rom rv">Phōs</p>
+    <p class="greek-mean rv"><strong>Luz</strong> — aquela que ilumina tudo ao seu redor sem sequer perceber.</p>
+  </section>
+
+  <div class="sep rv"><div class="sep-line"></div><span class="sep-g">✦</span><div class="sep-line"></div></div>
+
+  <!-- CLOSING -->
+  <section id="closing">
+    <div class="closing-wrap rv">
+      <p class="closing-line">
+        Que os seus 16 sejam o começo<br>
+        de tudo que você já é —<br>
+        <strong>intensamente</strong>, sem pedir licença.
+      </p>
+      <div class="closing-sig">Mary Jane ❤️🕸️</div>
+    </div>
+  </section>
+
+  <footer>
+    <p>privado · exclusivo · feito só para você · 2025</p>
+  </footer>
+</div>
+
+<script>
+/* PASSWORD */
+const PWD = "maryjane16";
+document.getElementById('pw').addEventListener('keydown', e => { if(e.key==='Enter') tryPass(); });
+function tryPass(){
+  const v = document.getElementById('pw').value.trim().toLowerCase();
+  const er = document.getElementById('err');
+  if(v === PWD){
+    const l = document.getElementById('lock');
+    l.classList.add('out');
+    setTimeout(()=>{ l.style.display='none'; document.getElementById('site').style.display='block'; init(); }, 900);
+  } else {
+    er.classList.add('on');
+    document.getElementById('pw').value='';
+    setTimeout(()=>er.classList.remove('on'), 2800);
+  }
+}
+
+/* CURSOR */
+const cur=document.getElementById('cur'), ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function loop(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+
+/* PARTICLES */
+const cvs=document.getElementById('cvs'), ctx=cvs.getContext('2d');
+let W,H,pts=[];
+function rs(){ W=cvs.width=innerWidth; H=cvs.height=innerHeight; }
+rs(); addEventListener('resize',rs);
+
+class Pt{
+  constructor(){ this.r(); }
+  r(){ this.x=Math.random()*W; this.y=H+10; this.vy=-(Math.random()*.5+.1); this.vx=(Math.random()-.5)*.22; this.s=Math.random()*1.7+.3; this.a=Math.random()*.5+.2; this.life=0; this.max=Math.random()*240+110; this.gold=Math.random()<.18; }
+  tick(){ this.x+=this.vx; this.y+=this.vy; this.life++; if(this.life>this.max||this.y<-10) this.r(); }
+  draw(){
+    const f=Math.sin(this.life/this.max*Math.PI);
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.s,0,Math.PI*2);
+    ctx.fillStyle=this.gold?`rgba(196,154,60,${this.a*f})`:`rgba(196,34,74,${this.a*f})`;
+    ctx.shadowBlur=8; ctx.shadowColor=this.gold?'rgba(196,154,60,.7)':'rgba(196,34,74,.6)';
+    ctx.fill(); ctx.shadowBlur=0;
+  }
+}
+for(let i=0;i<100;i++){ const p=new Pt(); p.y=Math.random()*H; p.life=Math.random()*p.max; pts.push(p); }
+(function loop(){ ctx.clearRect(0,0,W,H); pts.forEach(p=>{p.tick();p.draw();}); requestAnimationFrame(loop); })();
+
+/* SPARKS */
+function spark(){
+  const d=document.createElement('div');
+  const dur=(Math.random()*15+12)+'s';
+  const rot=(Math.random()*40-20);
+  d.style.cssText=`position:fixed;pointer-events:none;z-index:1;left:${Math.random()*100}vw;font-size:${Math.random()*.5+.3}rem;color:rgba(196,34,74,${Math.random()*.2+.06});animation:floatUp ${dur} linear forwards;--rot:${rot}deg;`;
+  d.innerHTML=['✦','·','∙','❋','×'][Math.floor(Math.random()*5)];
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),parseFloat(dur)*1000);
+}
+setInterval(spark,2200);
+
+/* REVEAL */
+function reveal(){ document.querySelectorAll('.rv').forEach(el=>{ if(el.getBoundingClientRect().top<innerHeight*.88) el.classList.add('on'); }); }
+addEventListener('scroll',reveal);
+
+/* MUSIC */
+let playing=false;
+function toggleMusic(){
+  const a=document.getElementById('aud'), b=document.getElementById('mbtn');
+  if(playing){ a.pause(); b.classList.remove('on'); playing=false; }
+  else { a.volume=.2; a.play().catch(()=>{}); b.classList.add('on'); playing=true; }
+}
+
+/* INIT */
+function init(){ reveal(); for(let i=0;i<4;i++) setTimeout(spark,i*600); }
+</script>
+</body>
+</html>
